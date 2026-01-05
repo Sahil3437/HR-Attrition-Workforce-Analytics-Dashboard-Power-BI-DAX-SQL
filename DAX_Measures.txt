@@ -1,0 +1,32 @@
+
+Total Employees =
+COUNT(Employees[EmployeeID])
+
+Attrition Count =
+CALCULATE(
+    COUNT(Employees[EmployeeID]),
+    Employees[Attrition] = 1
+)
+
+Attrition Rate =
+DIVIDE([Attrition Count], [Total Employees], 0)
+
+Rolling Attrition =
+CALCULATE(
+    [Attrition Count],
+    DATESINPERIOD(
+        Employees[ExitDate],
+        MAX(Employees[ExitDate]),
+        -12,
+        MONTH
+    )
+)
+
+YoY Attrition Growth =
+VAR PrevYear =
+    CALCULATE(
+        [Attrition Count],
+        SAMEPERIODLASTYEAR(Employees[ExitDate])
+    )
+RETURN
+DIVIDE([Attrition Count] - PrevYear, PrevYear, 0)
